@@ -1,11 +1,12 @@
 import * as THREE from 'three';
-import { FacilityMap } from './scene/FacilityMap.js';
+import { FacilityMap, LOOT_CATALOG } from './scene/FacilityMap.js';
 import { FlashlightRig } from './lighting/FlashlightRig.js';
 import { BodycamPipeline } from './post/BodycamPipeline.js';
 import { BodycamController } from './controls/BodycamController.js';
 import { SoundEngine } from './audio/SoundEngine.js';
 import { EnemyAI } from './game/EnemyAI.js';
 import { GameSystems, DAY_QUOTAS, SHOP_EQUIPMENT, SVG_ICONS } from './game/GameSystems.js';
+import { generateModelThumbnails } from './ui/ModelThumbnailer.js';
 
 const canvas = document.getElementById('gl-canvas');
 const renderer = new THREE.WebGLRenderer({
@@ -67,6 +68,13 @@ let sceneReady = false;
 let hasMoved = false;
 let hasToggledTorch = false;
 let hintDismissTimer = 0;
+let modelThumbs = {};
+
+function renderItemVisual(iconKey) {
+  const url = modelThumbs[iconKey];
+  if (url) return `<img class="item-3d-thumb" src="${url}" alt="" />`;
+  return SVG_ICONS[iconKey] || '';
+}
 
 function renderDayDots(container, currentDay, clearedAll = false) {
   container.innerHTML = '';
@@ -90,7 +98,7 @@ function renderHotbarAndEquip() {
     if (!item) {
       body.innerHTML = '';
     } else {
-      body.innerHTML = `${SVG_ICONS[item.icon] || ''}<span class="slot-val">$${item.value}</span>`;
+      body.innerHTML = `${renderItemVisual(item.icon)}<span class="slot-val">$${item.value}</span>`;
       carriedLoot += item.value;
     }
   }
@@ -100,18 +108,18 @@ function renderHotbarAndEquip() {
   elCarry.classList.toggle('met', totalAvail >= quota);
   elQuota.textContent = `$${quota}`;
 
-  // Separated 2-Slot Active Equipment Dock + Cryptic Hint Caption
+  // Separated 2-Slot Active Equipment Dock
   for (let i = 0; i < 2; i++) {
     const eq = game.equipSlots[i];
     elEquipSlots[i].classList.toggle('active', i === game.selectedEquipSlot);
-    elEquipSlots[i].querySelector('.slot-body').innerHTML = eq ? SVG_ICONS[eq.icon] || '' : '';
+    elEquipSlots[i].querySelector('.slot-body').innerHTML = eq ? renderItemVisual(eq.icon) : '';
   }
   const activeEq = game.equipSlots[game.selectedEquipSlot];
-  elEquipCaption.textContent = activeEq ? `${activeEq.name} · ${activeEq.hint}` : '';
+  elEquipCaption.textContent = activeEq ? `${activeEq.name}  ${activeEq.hint}` : '';
 
   elPassiveBoots.classList.toggle('hidden', !game.hasSoftBoots);
   if (game.hasSoftBoots) {
-    elPassiveBoots.innerHTML = SVG_ICONS.boots;
+    elPassiveBoots.innerHTML = renderItemVisual('boots');
   }
 }
 
@@ -132,9 +140,9 @@ function renderShopScreen(settlement) {
     const canBuy = !ownedPassive && game.cash >= eq.price && (eq.kind === 'passive' || hasEqSpace);
     btn.className = `shop-item ${canBuy ? '' : 'disabled'}`;
     btn.innerHTML = `
-      ${SVG_ICONS[eq.icon]}
+      ${renderItemVisual(eq.icon)}
       <span class="shop-name">${eq.name}</span>
-      <span class="shop-hint">${ownedPassive ? '已穿戴' : eq.hint}</span>
+      <span class="shop-hint">${ownedPassive ? '已有' : eq.hint}</span>
       <span class="shop-price">$${eq.price}</span>
     `;
     btn.addEventListener('click', () => {
@@ -152,13 +160,13 @@ function renderShopScreen(settlement) {
     const d = document.createElement('div');
     d.className = 'equip-slot';
     const eq = game.equipSlots[i];
-    d.innerHTML = `<div class="slot-body">${eq ? SVG_ICONS[eq.icon] : ''}</div>`;
+    d.innerHTML = `<div class="slot-body">${eq ? renderItemVisual(eq.icon) : ''}</div>`;
     strip.appendChild(d);
   }
   if (game.hasSoftBoots) {
     const b = document.createElement('div');
     b.className = 'passive-badge';
-    b.innerHTML = SVG_ICONS.boots;
+    b.innerHTML = renderItemVisual('boots');
     strip.appendChild(b);
   }
 
@@ -172,11 +180,7 @@ function renderEndScreen(isVictory, amount, reason = '') {
   sym.className = `end-symbol ${isVictory ? 'win' : ''}`;
   renderDayDots(document.getElementById('end-day-dots'), game.day, isVictory);
   document.getElementById('end-amount').textContent = `$${amount}`;
-  document.getElementById('end-note').textContent = isVictory
-    ? '债务结清'
-    : reason === 'QUOTA'
-      ? '额度不足'
-      : '';
+  document.getElementById('end-note').textContent = '';
   endOverlay.classList.remove('hidden');
 }
 
@@ -389,6 +393,8 @@ async function init() {
     }),
     enemy.load(),
   ]);
+  // Render real 3D PBR model thumbnails for all loot & equipment items (zero cheap SVG icons!)
+  modelThumbs = generateModelThumbnails(renderer, facilityMap.models, LOOT_CATALOG, SHOP_EQUIPMENT);
   loadingFill.style.width = '100%';
 
   // Wire multi-wall 3D audio occlusion & spatialized indoor emitters (buzzing fluorescents + ceiling fans!)

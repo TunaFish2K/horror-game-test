@@ -38,14 +38,14 @@ export const MAP_ROWS = MAP_LAYOUT.length;
 export const MAP_COLS = MAP_LAYOUT[0].length;
 
 export const LOOT_CATALOG = [
-  { id: 'bust', name: '石膏半身像', model: 'marble_bust', value: 165, scale: 0.72, icon: 'bust' },
-  { id: 'clock', name: '黄铜座钟', model: 'mantel_clock', value: 135, scale: 1.05, icon: 'clock' },
-  { id: 'torch', name: '黄铜喷灯', model: 'blowtorch', value: 120, scale: 1.15, icon: 'torch' },
-  { id: 'vase', name: '旧铜花瓶', model: 'brass_vase', value: 110, scale: 1.0, icon: 'vase' },
-  { id: 'camera', name: '胶片相机', model: 'vintage_cam', value: 95, scale: 1.35, icon: 'camera' },
-  { id: 'medbox', name: '急救铁盒', model: 'medbox', value: 80, scale: 1.05, icon: 'medbox' },
-  { id: 'toolbox', name: '旧工具箱', model: 'toolbox', value: 65, scale: 0.95, icon: 'toolbox' },
-  { id: 'cigcase', name: '金属烟盒', model: 'cigcase', value: 55, scale: 1.65, icon: 'case' },
+  { id: 'bust', name: '石膏像', model: 'marble_bust', value: 165, scale: 0.72, icon: 'bust' },
+  { id: 'clock', name: '旧座钟', model: 'mantel_clock', value: 135, scale: 1.05, icon: 'clock' },
+  { id: 'torch', name: '喷灯', model: 'blowtorch', value: 120, scale: 1.15, icon: 'torch' },
+  { id: 'vase', name: '铜花瓶', model: 'brass_vase', value: 110, scale: 1.0, icon: 'vase' },
+  { id: 'camera', name: '旧相机', model: 'vintage_cam', value: 95, scale: 1.35, icon: 'camera' },
+  { id: 'medbox', name: '急救箱', model: 'medbox', value: 80, scale: 1.05, icon: 'medbox' },
+  { id: 'toolbox', name: '工具箱', model: 'toolbox', value: 65, scale: 0.95, icon: 'toolbox' },
+  { id: 'cigcase', name: '烟盒', model: 'cigcase', value: 55, scale: 1.65, icon: 'case' },
 ];
 
 export function gridToWorld(col, row, y = 0) {

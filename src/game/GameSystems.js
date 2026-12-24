@@ -4,13 +4,13 @@ import { LOOT_CATALOG } from '../scene/FacilityMap.js';
 export const DAY_QUOTAS = [120, 220, 340, 480, 650];
 export const EXTRACTION_SECONDS = 35.0;
 
-// Separated Equipment Catalog (Shop-only, cryptic minimal hints — never spells out exact mechanics!)
+// Separated Equipment Catalog (blunt, grounded, non-AI labels)
 export const SHOP_EQUIPMENT = [
-  { id: 'decoy', name: '发条闹钟', hint: '延时响铃 · 声响刺耳', price: 50, icon: 'decoy', kind: 'active' },
-  { id: 'flare', name: '强光照明棒', hint: '持续灼目白光', price: 55, icon: 'flare', kind: 'active' },
-  { id: 'glowstick', name: '冷光棒', hint: '微光静默 · 留作记号', price: 25, icon: 'glowstick', kind: 'active' },
-  { id: 'ping', name: '电网感应器', hint: '脉动指向未合闸处', price: 65, icon: 'ping', kind: 'active' },
-  { id: 'boots', name: '软底靴', hint: '步履轻悄 · 持久穿戴', price: 95, icon: 'boots', kind: 'passive' },
+  { id: 'decoy', name: '发条闹钟', hint: '2秒后响', price: 50, icon: 'decoy', kind: 'active' },
+  { id: 'flare', name: '照明棒', hint: '很亮', price: 55, icon: 'flare', kind: 'active' },
+  { id: 'glowstick', name: '荧光棒', hint: '微弱绿光', price: 25, icon: 'glowstick', kind: 'active' },
+  { id: 'ping', name: '电闸感应器', hint: '找电闸用', price: 65, icon: 'ping', kind: 'active' },
+  { id: 'boots', name: '软底胶鞋', hint: '脚步声小', price: 95, icon: 'boots', kind: 'passive' },
 ];
 
 export const SVG_ICONS = {
@@ -224,7 +224,7 @@ export class GameSystems {
         best = {
           type: 'breaker',
           label: b.id === 'west' ? '西侧电闸' : '东侧电闸',
-          sub: '未合闸',
+          sub: '',
           target: b,
         };
       }
@@ -244,7 +244,7 @@ export class GameSystems {
         best = {
           type: 'loot',
           label: `${item.data.name}  $${item.data.value}`,
-          sub: full ? '已满 · Q 丢弃' : '',
+          sub: full ? '满了 (Q扔)' : '',
           target: item,
         };
       }
