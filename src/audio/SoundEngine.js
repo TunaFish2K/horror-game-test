@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { assetUrl } from '../utils/assetUrl.js';
 
 const SFX_FILES = {
   amb_vent: '/assets/audio/amb_vent.wav',
@@ -142,7 +143,7 @@ export class SoundEngine {
     await Promise.all(
       Object.entries(SFX_FILES).map(async ([key, url]) => {
         try {
-          const res = await fetch(url);
+          const res = await fetch(assetUrl(url));
           if (!res.ok) return;
           const arr = await res.arrayBuffer();
           const buf = await this.ctx.decodeAudioData(arr);

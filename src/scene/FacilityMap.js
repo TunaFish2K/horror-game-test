@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { assetUrl } from '../utils/assetUrl.js';
 
 export const TILE_SIZE = 3.2;
 export const WALL_H = 3.45;
@@ -355,9 +356,9 @@ export class FacilityMap {
     await Promise.all(
       texSpecs.map(async (spec) => {
         const [map, normalMap, roughnessMap] = await Promise.all([
-          this._loadTex(`${spec.dir}/diffuse.jpg`, true, spec.repeat),
-          this._loadTex(`${spec.dir}/nor_gl.jpg`, false, spec.repeat),
-          this._loadTex(`${spec.dir}/rough.jpg`, false, spec.repeat),
+          this._loadTex(assetUrl(`${spec.dir}/diffuse.jpg`), true, spec.repeat),
+          this._loadTex(assetUrl(`${spec.dir}/nor_gl.jpg`), false, spec.repeat),
+          this._loadTex(assetUrl(`${spec.dir}/rough.jpg`), false, spec.repeat),
         ]);
         this.materials[spec.key] = new THREE.MeshStandardMaterial({
           color: spec.tint || 0xffffff,
@@ -376,7 +377,7 @@ export class FacilityMap {
     await Promise.all(
       modelSpecs.map(async (spec) => {
         try {
-          const gltf = await this.gltfLoader.loadAsync(spec.url);
+          const gltf = await this.gltfLoader.loadAsync(assetUrl(spec.url));
           gltf.scene.traverse((c) => {
             if (c.isMesh) {
               c.castShadow = true;

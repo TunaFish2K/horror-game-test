@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { assetUrl } from '../utils/assetUrl.js';
 
 function stripRootMotion(clip) {
   for (const track of clip.tracks) {
@@ -59,7 +60,7 @@ class SoundHunter {
   async load() {
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
-    const gltf = await loader.loadAsync('/assets/models/enemy/zombie_hazmat.glb');
+    const gltf = await loader.loadAsync(assetUrl('/assets/models/enemy/zombie_hazmat.glb'));
     this.model = gltf.scene;
 
     const box = new THREE.Box3().setFromObject(this.model);
@@ -359,7 +360,7 @@ class LightBurnLurker {
 
   async load() {
     const loader = new GLTFLoader();
-    const gltf = await loader.loadAsync('/assets/models/enemy/weeping_stalker.glb');
+    const gltf = await loader.loadAsync(assetUrl('/assets/models/enemy/weeping_stalker.glb'));
     this.model = gltf.scene;
 
     const box = new THREE.Box3().setFromObject(this.model);
